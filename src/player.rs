@@ -1,9 +1,9 @@
-use crate::resources::PlayerStatus as status;
-use avian2d::prelude::*;
-use bevy::prelude::*;
-use super::GameLayer;
 use super::App;
 use super::Commands;
+use super::GameLayer;
+use crate::states::PlayerStatus as status;
+use avian2d::prelude::*;
+use bevy::prelude::*;
 
 #[derive(Component)]
 #[require(Sprite, Transform)]
@@ -29,8 +29,8 @@ impl Player {
             CollidingEntities::default(),
             CollisionLayers::new(
                 GameLayer::Player,
-                [GameLayer::Floor, GameLayer::Ground, GameLayer::Enemy],
-                ),
+                [GameLayer::Platform, GameLayer::Ground, GameLayer::Enemy],
+            ),
             Transform {
                 translation: Vec3::new(PLAYER_WIDTH, PLAYER_HEIGHT, 0.0),
                 ..default()
@@ -39,10 +39,9 @@ impl Player {
     }
 }
 
-pub fn player_plugin(app: &mut App){
+pub fn player_plugin(app: &mut App) {
     app.add_systems(FixedUpdate, (player_movement, player_physics).chain());
 }
-
 
 // Player Constants
 const COLOR: Color = Color::srgb(0.0, 1.0, 0.0);
@@ -103,13 +102,12 @@ pub fn player_movement(
         }
 
         // Jump
-        if keyboard_input.pressed(KeyCode::ArrowUp)
-            && !status.jumped && !status.falling {
-                linear_velocity.y += JUMP_BASE * (JUMP_MOD * delta_secs);
-                let y = linear_velocity.y;
-                info!("current y velocity: {y}");
-                status.onground = false;
-            }
+        if keyboard_input.pressed(KeyCode::ArrowUp) && !status.jumped && !status.falling {
+            linear_velocity.y += JUMP_BASE * (JUMP_MOD * delta_secs);
+            let y = linear_velocity.y;
+            info!("current y velocity: {y}");
+            status.onground = false;
+        }
         if keyboard_input.just_released(KeyCode::ArrowUp) {
             status.jumped = true;
             status.falling = true;
@@ -129,11 +127,7 @@ pub fn player_physics(
             status.falling = true;
         }
         if linear_velocity.y > TERMINAL_VELOCITY && !status.onground {
-            if linear_velocity.y >= 0.0 {
-                linear_velocity.y += GRAVITY * delta_secs
-            } else {
-                linear_velocity.y += GRAVITY * delta_secs
-            }
+            linear_velocity.y += GRAVITY * delta_secs;
         }
         if !status.moving {
             if linear_velocity.x > 0.0 {

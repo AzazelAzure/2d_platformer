@@ -2,15 +2,12 @@ use bevy::{camera::ScalingMode, prelude::*};
 
 use avian2d::prelude::*;
 
-use crate::resources::PlayerStatus;
+use crate::states::PlayerStatus;
 
-
+mod collision;
 mod player;
-mod resources;
-
-// Floor Constants
-const FLOOR_THICKNESS: f32 = 10.0;
-const FLOOR_COLOR: Color = Color::srgb(1.0, 1.0, 1.0);
+mod states;
+mod platforms;
 
 // Screen Constants
 const SCREEN_WIDTH: f32 = 1600.0;
@@ -31,7 +28,7 @@ enum GameLayer {
     Player, // Layer 1
     Enemy,  // Layer 2
     Ground, // Layer 3
-    Floor,  // Layer 4
+    Platform,  // Layer 4
 }
 
 #[derive(Component)]
@@ -82,27 +79,15 @@ impl Wall {
     }
 }
 
-#[derive(Component)]
-#[require(Sprite, Transform)]
-struct Floor;
 
-impl Floor {
-    fn new() -> (Floor, Sprite, Transform, CollisionLayers) {
-        (
-            Floor,
-            Sprite::from_color(FLOOR_COLOR, Vec2::new(500.0, FLOOR_THICKNESS)),
-            Transform {
-                translation: Vec3::new(50.0, 10.0, 0.0),
-                ..default()
-            },
-            CollisionLayers::new(GameLayer::Ground, [GameLayer::Player, GameLayer::Enemy]),
-        )
-    }
-}
 
 fn main() {
     App::new()
-        .add_plugins((DefaultPlugins, PhysicsPlugins::default(), player::player_plugin))
+        .add_plugins((
+            DefaultPlugins,
+            PhysicsPlugins::default(),
+            player::player_plugin,
+        ))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
         .add_systems(FixedUpdate, floor_collision)
@@ -159,12 +144,13 @@ fn floor_collision(
         }
         for e in colliding_entities.iter() {
             if let Ok(layers) = layer_query.get(*e)
-                && layers.memberships.has_all(GameLayer::Player) {
-                    player_status.onground = true;
-                    player_status.jumped = false;
-                    player_status.falling = false;
-                    player_status.jump_held = 5.0;
-                }
+                && layers.memberships.has_all(GameLayer::Player)
+            {
+                player_status.onground = true;
+                player_status.jumped = false;
+                player_status.falling = false;
+                player_status.jump_held = 5.0;
+            }
             if query.contains(*e) {
                 for mut linear_velocity in &mut query {
                     if linear_velocity.y < 0.0 {
@@ -175,5 +161,3 @@ fn floor_collision(
         }
     }
 }
-
-
