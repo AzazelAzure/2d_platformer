@@ -1,0 +1,22 @@
+if Base, then need accel/decel const + cap.  
+
+Run example
+
+BASE_SPEED
+ACCEL_SPEED
+TOP_SPEED
+
+JUMP_BASE
+JUMP_ACCEL
+JUMP_MAX
+
+need an incrementing system that increments consistently
+resources?  like jump held?  increments per frame, which *should* keep things consistent? 
+same with movement and gravity.  
+
+this becomes a question of how many systems and consts should I have?
+I need to go through everything and check what is *Actually*  necessary.  Also do a quick refresher on linear algebra/calculus and physics.  
+
+I need to make sure top of the jump is smooth, and I'm *pretty* close.  I think moving things to a updating tick counter.  Will change gravity math.  
+
+linear_velocity.y = (BASE * hold_time.powf(0.3)).min(JUMP_HEIGHT). .min()
