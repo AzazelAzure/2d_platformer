@@ -13,17 +13,9 @@ mod resources;
 const FLOOR_THICKNESS: f32 = 10.0;
 const FLOOR_COLOR: Color = Color::srgb(1.0, 1.0, 1.0);
 
-// Player Constants
-const PLAYER_COLOR: Color = Color::srgb(0.0, 1.0, 0.0);
-const PLAYER_WALK_SPEED: f32 = 400.0;
-const PLAYER_RUN_SPEED: f32 = 600.0;
-
-// Physics Constants
-const GRAVITY: f32 = -200.0;
-
 // Screen Constants
-const SCREEN_WIDTH: f32 = 800.0;
-const SCREEN_HEIGHT: f32 = 600.0;
+const SCREEN_WIDTH: f32 = 1600.0;
+const SCREEN_HEIGHT: f32 = 1200.0;
 
 // Wall Constants
 const LEFT_WALL: f32 = -1.0 * (SCREEN_WIDTH / 2.0);
@@ -117,7 +109,6 @@ fn main() {
         .add_systems(
             FixedUpdate,
             (
-                status_check,
                 floor_collision,
                 player::player_physics,
                 player::player_movement,
@@ -161,13 +152,7 @@ fn setup(
     commands.spawn(Wall::new(WallLocation::Right));
 
     // Player
-    commands.spawn((
-        player::Player::new(),
-        CollisionLayers::new(
-            GameLayer::Player,
-            [GameLayer::Floor, GameLayer::Ground, GameLayer::Enemy],
-        ),
-    ));
+    commands.spawn(player::Player::new());
 }
 
 fn floor_collision(
@@ -201,9 +186,4 @@ fn floor_collision(
     }
 }
 
-fn status_check(status: Res<PlayerStatus>) {
-    info!(
-        "jumped {}, falling {}, moving {}, onground{}, jump_held {}",
-        status.jumped, status.falling, status.moving, status.onground, status.jump_held
-    );
-}
+

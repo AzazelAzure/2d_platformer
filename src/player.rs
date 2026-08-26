@@ -1,7 +1,8 @@
 use crate::resources::PlayerStatus as status;
 use avian2d::prelude::*;
-use bevy::prelude::*;
 use bevy::app::App;
+use bevy::prelude::*;
+use super::GameLayer;
 
 #[derive(Component)]
 #[require(Sprite, Transform)]
@@ -15,6 +16,7 @@ impl Player {
         Collider,
         CollisionEventsEnabled,
         CollidingEntities,
+        CollisionLayers,
         Transform,
     ) {
         (
@@ -24,6 +26,10 @@ impl Player {
             Collider::rectangle(PLAYER_WIDTH, PLAYER_HEIGHT),
             CollisionEventsEnabled,
             CollidingEntities::default(),
+            CollisionLayers::new(
+                GameLayer::Player,
+                [GameLayer::Floor, GameLayer::Ground, GameLayer::Enemy],
+                ),
             Transform {
                 translation: Vec3::new(PLAYER_WIDTH, PLAYER_HEIGHT, 0.0),
                 ..default()
@@ -32,16 +38,8 @@ impl Player {
     }
 }
 
-pub fn player_plugin(app: &mut App){
-    app.add_systems(
-        FixedUpdate,
-        (
-            player_physics,
-            player_movement,
-        )
-        .chain(),
-    );
-}
+
+
 
 // Player Constants
 const COLOR: Color = Color::srgb(0.0, 1.0, 0.0);
@@ -51,16 +49,12 @@ const PLAYER_SIZE: Vec2 = Vec2::new(PLAYER_WIDTH, PLAYER_HEIGHT);
 const TERMINAL_VELOCITY: f32 = -1500.0;
 
 // Player Speeds
-const DECEL_RATE: f32 = 100.0;
-
 const WALK_SPEED: f32 = 400.0;
 const RUN_SPEED: f32 = 600.0;
 const GRAVITY: f32 = -1000.0;
 
-const JUMP_COEF: f32 = 0.2;
 const JUMP_BASE: f32 = 200.0;
 const JUMP_HEIGHT: f32 = 900.0;
-const JUMP_SPEED: f32 = 150.0;
 
 pub fn player_movement(
     keyboard_input: Res<ButtonInput<KeyCode>>,
