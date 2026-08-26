@@ -1,8 +1,9 @@
 use crate::resources::PlayerStatus as status;
 use avian2d::prelude::*;
-use bevy::app::App;
 use bevy::prelude::*;
 use super::GameLayer;
+use super::App;
+use super::Commands;
 
 #[derive(Component)]
 #[require(Sprite, Transform)]
@@ -38,7 +39,9 @@ impl Player {
     }
 }
 
-
+pub fn player_plugin(app: &mut App){
+    app.add_systems(FixedUpdate, (player_movement, player_physics).chain());
+}
 
 
 // Player Constants
@@ -51,9 +54,10 @@ const TERMINAL_VELOCITY: f32 = -1500.0;
 // Player Speeds
 const WALK_SPEED: f32 = 400.0;
 const RUN_SPEED: f32 = 600.0;
-const GRAVITY: f32 = -1000.0;
+const GRAVITY: f32 = -5000.0;
 
-const JUMP_BASE: f32 = 200.0;
+const JUMP_BASE: f32 = 75.0;
+const JUMP_MOD: f32 = 125.0;
 const JUMP_HEIGHT: f32 = 900.0;
 
 pub fn player_movement(
@@ -66,14 +70,14 @@ pub fn player_movement(
     for mut linear_velocity in &mut query {
         // Move Left
         if keyboard_input.pressed(KeyCode::ArrowLeft) {
-            if linear_velocity.x > RUN_SPEED * -1.0 {
+            if linear_velocity.x > -RUN_SPEED {
                 if linear_velocity.x > 0.0 {
                     linear_velocity.x -= 100.0 * delta_secs.powf(0.4)
                 } else {
                     linear_velocity.x -= 100.0 * delta_secs.powf(0.6)
                 }
             } else {
-                linear_velocity.x = RUN_SPEED * -1.0
+                linear_velocity.x = -RUN_SPEED
             }
             status.moving = true;
         }
@@ -99,14 +103,13 @@ pub fn player_movement(
         }
 
         // Jump
-        if keyboard_input.pressed(KeyCode::ArrowUp) {
-            if !status.jumped && !status.falling {
-                linear_velocity.y += JUMP_BASE * delta_secs.powf(0.11);
+        if keyboard_input.pressed(KeyCode::ArrowUp)
+            && !status.jumped && !status.falling {
+                linear_velocity.y += JUMP_BASE * (JUMP_MOD * delta_secs);
                 let y = linear_velocity.y;
                 info!("current y velocity: {y}");
                 status.onground = false;
             }
-        }
         if keyboard_input.just_released(KeyCode::ArrowUp) {
             status.jumped = true;
             status.falling = true;
@@ -127,17 +130,17 @@ pub fn player_physics(
         }
         if linear_velocity.y > TERMINAL_VELOCITY && !status.onground {
             if linear_velocity.y >= 0.0 {
-                linear_velocity.y += GRAVITY * delta_secs.powf(0.7)
+                linear_velocity.y += GRAVITY * delta_secs
             } else {
                 linear_velocity.y += GRAVITY * delta_secs
             }
         }
         if !status.moving {
             if linear_velocity.x > 0.0 {
-                linear_velocity.x -= 400.0 * delta_secs
+                linear_velocity.x -= 400.0 * delta_secs.powf(0.2)
             };
             if linear_velocity.x < 0.0 {
-                linear_velocity.x += 400.0 * delta_secs
+                linear_velocity.x += 400.0 * delta_secs.powf(0.2)
             };
         }
         if linear_velocity.x == 0.0 {

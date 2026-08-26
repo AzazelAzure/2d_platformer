@@ -4,7 +4,6 @@ use avian2d::prelude::*;
 
 use crate::resources::PlayerStatus;
 
-use log::info;
 
 mod player;
 mod resources;
@@ -18,10 +17,10 @@ const SCREEN_WIDTH: f32 = 1600.0;
 const SCREEN_HEIGHT: f32 = 1200.0;
 
 // Wall Constants
-const LEFT_WALL: f32 = -1.0 * (SCREEN_WIDTH / 2.0);
+const LEFT_WALL: f32 = -(SCREEN_WIDTH / 2.0);
 const RIGHT_WALL: f32 = SCREEN_WIDTH / 2.0;
 const TOP_WALL: f32 = SCREEN_HEIGHT / 2.0;
-const BOTTOM_WALL: f32 = -1.0 * (SCREEN_HEIGHT / 2.0);
+const BOTTOM_WALL: f32 = -(SCREEN_HEIGHT / 2.0);
 const WALL_THICKNESS: f32 = 10.0;
 const WALL_COLOR: Color = Color::srgb(1.0, 0.0, 0.0);
 
@@ -103,26 +102,18 @@ impl Floor {
 
 fn main() {
     App::new()
-        .add_plugins((DefaultPlugins, PhysicsPlugins::default()))
+        .add_plugins((DefaultPlugins, PhysicsPlugins::default(), player::player_plugin))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
-        .add_systems(
-            FixedUpdate,
-            (
-                floor_collision,
-                player::player_physics,
-                player::player_movement,
-            )
-                .chain(),
-        )
+        .add_systems(FixedUpdate, floor_collision)
         .run();
 }
 
 fn setup(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
-    asset_server: Res<AssetServer>,
+    _meshes: ResMut<Assets<Mesh>>,
+    _materials: ResMut<Assets<ColorMaterial>>,
+    _asset_server: Res<AssetServer>,
 ) {
     // Camera
     commands.spawn((
@@ -167,14 +158,13 @@ fn floor_collision(
             return;
         }
         for e in colliding_entities.iter() {
-            if let Ok(layers) = layer_query.get(*e) {
-                if layers.memberships.has_all(GameLayer::Player) {
+            if let Ok(layers) = layer_query.get(*e)
+                && layers.memberships.has_all(GameLayer::Player) {
                     player_status.onground = true;
                     player_status.jumped = false;
                     player_status.falling = false;
                     player_status.jump_held = 5.0;
                 }
-            }
             if query.contains(*e) {
                 for mut linear_velocity in &mut query {
                     if linear_velocity.y < 0.0 {
