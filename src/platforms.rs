@@ -4,9 +4,18 @@ use crate::states::*;
 
 use super::GameLayer;
 
+use super::SCREEN_HEIGHT;
+use super::SCREEN_WIDTH;
+
 const PLATFORM_THICKNESS: f32 = 10.0;
 const PLATFORM_COLOR: Color = Color::srgb(1.0, 1.0, 1.0);
 
+const SMALL_PLATFORM: f32 = 500.0;
+const LARGE_PLATFORM: f32 = 250.0;
+
+const BOTTOM_PLAT_HEIGHT: f32 = -(SCREEN_HEIGHT + 500.0);
+const TOP_PLAT_HEIGHT: f32 = SCREEN_HEIGHT - 500.0;
+const CENTER_PLAT_HEIGHT: f32 = SCREEN_HEIGHT/2.0;
 
 #[derive(Component)]
 #[require(Sprite, Transform)]
@@ -25,6 +34,26 @@ impl Platform {
         )
     }
 }
+
+enum PlatformSection{
+    Top(ThreePlats),
+    Center(FourPlats),
+    Bottom(ThreePlats),
+}
+
+enum ThreePlats{
+    Left,
+    Middle,
+    Right,
+}
+
+enum FourPlats{
+    Left,
+    CenterLeft,
+    CenterRight,
+    Right,
+}
+
 
 fn platform_collision(
     collision: Query<(Entity, &mut CollidingEntities), With<Platform>>,
