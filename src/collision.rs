@@ -2,8 +2,6 @@ use super::{App, Commands, GameLayer};
 use crate::states::*;
 use bevy::prelude::*;
 
-
-
 fn floor_collision(
     collision: Query<(Entity, &mut CollidingEntities), With<Floor>>,
     mut query: Query<&mut LinearVelocity, Without<Floor>>,

@@ -1,5 +1,4 @@
 use super::App;
-use super::Commands;
 use super::GameLayer;
 use crate::states::PlayerStatus as status;
 use avian2d::prelude::*;
@@ -48,7 +47,7 @@ const COLOR: Color = Color::srgb(0.0, 1.0, 0.0);
 const PLAYER_HEIGHT: f32 = 16.0;
 const PLAYER_WIDTH: f32 = 16.0;
 const PLAYER_SIZE: Vec2 = Vec2::new(PLAYER_WIDTH, PLAYER_HEIGHT);
-const TERMINAL_VELOCITY: f32 = -1500.0;
+const TERMINAL_VELOCITY: f32 = -500.0;
 
 // Player Speeds
 const WALK_SPEED: f32 = 400.0;

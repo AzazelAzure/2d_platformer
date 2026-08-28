@@ -4,10 +4,10 @@ use avian2d::prelude::*;
 
 use crate::states::PlayerStatus;
 
-mod collision;
+//mod collision;
+mod platforms;
 mod player;
 mod states;
-mod platforms;
 
 // Screen Constants
 const SCREEN_WIDTH: f32 = 1600.0;
@@ -25,10 +25,10 @@ const WALL_COLOR: Color = Color::srgb(1.0, 0.0, 0.0);
 enum GameLayer {
     #[default]
     Default, // Layer 0 - the default layer that objects are assigned to
-    Player, // Layer 1
-    Enemy,  // Layer 2
-    Ground, // Layer 3
-    Platform,  // Layer 4
+    Player,   // Layer 1
+    Enemy,    // Layer 2
+    Ground,   // Layer 3
+    Platform, // Layer 4
 }
 
 #[derive(Component)]
@@ -79,8 +79,6 @@ impl Wall {
     }
 }
 
-
-
 fn main() {
     App::new()
         .add_plugins((
@@ -90,7 +88,9 @@ fn main() {
         ))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
-        .add_systems(FixedUpdate, floor_collision)
+        .add_systems(
+            FixedPostUpdate, 
+            platforms::platform_collision.after(PhysicsSystems::StepSimulation))
         .run();
 }
 
@@ -113,13 +113,15 @@ fn setup(
     ));
 
     // Floor
-    commands.spawn((
-        Floor::new(),
-        RigidBody::Static,
-        Collider::rectangle(500.0, FLOOR_THICKNESS),
-        CollisionEventsEnabled,
-        CollidingEntities::default(),
-    ));
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Top){
+        commands.spawn(platform);
+    }
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Center){
+        commands.spawn(platform);
+    }
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Bottom){
+        commands.spawn(platform);
+    }
 
     // Walls
     commands.spawn(Wall::new(WallLocation::Left));
@@ -131,33 +133,3 @@ fn setup(
     commands.spawn(player::Player::new());
 }
 
-fn floor_collision(
-    collision: Query<(Entity, &mut CollidingEntities), With<Floor>>,
-    mut query: Query<&mut LinearVelocity, Without<Floor>>,
-    layer_query: Query<&CollisionLayers>,
-    mut player_status: ResMut<PlayerStatus>,
-) {
-    for (_entity, colliding_entities) in &collision {
-        if colliding_entities.is_empty() {
-            player_status.onground = false;
-            return;
-        }
-        for e in colliding_entities.iter() {
-            if let Ok(layers) = layer_query.get(*e)
-                && layers.memberships.has_all(GameLayer::Player)
-            {
-                player_status.onground = true;
-                player_status.jumped = false;
-                player_status.falling = false;
-                player_status.jump_held = 5.0;
-            }
-            if query.contains(*e) {
-                for mut linear_velocity in &mut query {
-                    if linear_velocity.y < 0.0 {
-                        linear_velocity.y = 0.0;
-                    }
-                }
-            }
-        }
-    }
-}
