@@ -18,7 +18,7 @@ const TOP_PLAT_HEIGHT: f32 = 400.0;
 const CENTER_PLAT_HEIGHT: f32 = 0.0;
 
 const LARGE_LEFT_PLAT: f32 = -(LEFT_WALL + LARGE_PLATFORM);
-const LARGE_RIGHT_PLAT: f32 = RIGHT_WALL- LARGE_PLATFORM;
+const LARGE_RIGHT_PLAT: f32 = RIGHT_WALL - LARGE_PLATFORM;
 const LARGE_CENTER_PLAT: f32 = 0.0;
 const SMALL_LEFT_PLAT: f32 = LARGE_LEFT_PLAT - SMALL_PLATFORM;
 const SMALL_RIGHT_PLAT: f32 = -(LARGE_RIGHT_PLAT + SMALL_PLATFORM);
@@ -137,30 +137,4 @@ impl FourPlats {
     }
 }
 
-pub fn platform_collision(
-    collision: Query<(Entity, &mut CollidingEntities), With<StaticPlatforms>>,
-    mut query: Query<&mut LinearVelocity, Without<StaticPlatforms>>,
-    layer_query: Query<&CollisionLayers>,
-    mut player_status: ResMut<PlayerStatus>,
-) {
-    for (_entity, colliding_entities) in &collision {
-        for e in colliding_entities.iter() {
-            info!("Colliding {e}");
-            if let Ok(layers) = layer_query.get(*e)
-                && layers.memberships.has_all(GameLayer::Player)
-            {
-                player_status.onground = true;
-                player_status.jumped = false;
-                player_status.falling = false;
-                player_status.jump_held = 5.0;
-            }
-            if query.contains(*e) {
-                for mut linear_velocity in &mut query {
-                    if linear_velocity.y < 0.0 {
-                        linear_velocity.y = 0.0;
-                    }
-                }
-            }
-        }
-   }
-}
+

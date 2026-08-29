@@ -4,7 +4,7 @@ use avian2d::prelude::*;
 
 use crate::states::PlayerStatus;
 
-//mod collision;
+mod collision;
 mod platforms;
 mod player;
 mod states;
@@ -85,12 +85,10 @@ fn main() {
             DefaultPlugins,
             PhysicsPlugins::default(),
             player::player_plugin,
+            collision::collision_plugin
         ))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
-        .add_systems(
-            FixedPostUpdate, 
-            platforms::platform_collision.after(PhysicsSystems::StepSimulation))
         .run();
 }
 
@@ -113,13 +111,13 @@ fn setup(
     ));
 
     // Floor
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Top){
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Top) {
         commands.spawn(platform);
     }
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Center){
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Center) {
         commands.spawn(platform);
     }
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Bottom){
+    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Bottom) {
         commands.spawn(platform);
     }
 
@@ -132,4 +130,3 @@ fn setup(
     // Player
     commands.spawn(player::Player::new());
 }
-
