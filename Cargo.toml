@@ -9,6 +9,7 @@ bevy = "0.19.1"
 env_logger = "0.11.11"
 log = "0.4.34"
 wayland-client = "0.31.15"
+leafwing-input-manager = "0.21"
 
 # Reduced debug info cuts the linker's memory/IO footprint drastically for a
 # dependency graph this size (Bevy + avian2d) - full debuginfo=2 was pushing

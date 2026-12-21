@@ -1,29 +1,31 @@
 use crate::states::*;
 use avian2d::prelude::*;
 use bevy::prelude::*;
+use crate::walls::{LEFT_WALL, RIGHT_WALL};
 
 use super::GameLayer;
+use super::SCREEN_WIDTH;
 
-use super::LEFT_WALL;
-use super::RIGHT_WALL;
-
-const PLATFORM_THICKNESS: f32 = 30.0;
+//TODO Unfuck this.  To many consts for this.  Some of this should be in main.
+const PLATFORM_THICKNESS: f32 = 20.0;
 const PLATFORM_COLOR: Color = Color::srgb(1.0, 1.0, 1.0);
 
-const SMALL_PLATFORM: f32 = 250.0;
-const LARGE_PLATFORM: f32 = 500.0;
+const SMALL_PLATFORM: f32 = 100.0;
+const LARGE_PLATFORM: f32 = 200.0;
+const SMALL_EDGE_OFFSET: f32 = (SCREEN_WIDTH / 2.0) * 0.75;
+const SMALL_MID_OFFSET: f32 = (SCREEN_WIDTH / 2.0) * 0.25;
 
-const BOTTOM_PLAT_HEIGHT: f32 = -400.0;
-const TOP_PLAT_HEIGHT: f32 = 400.0;
+const BOTTOM_PLAT_HEIGHT: f32 = -200.0;
+const TOP_PLAT_HEIGHT: f32 = 200.0;
 const CENTER_PLAT_HEIGHT: f32 = 0.0;
 
-const LARGE_LEFT_PLAT: f32 = -(LEFT_WALL + LARGE_PLATFORM);
-const LARGE_RIGHT_PLAT: f32 = RIGHT_WALL - LARGE_PLATFORM;
+const LARGE_LEFT_PLAT: f32 = LEFT_WALL + (LARGE_PLATFORM/2.0);
+const LARGE_RIGHT_PLAT: f32 = RIGHT_WALL - (LARGE_PLATFORM/2.0);
 const LARGE_CENTER_PLAT: f32 = 0.0;
-const SMALL_LEFT_PLAT: f32 = LARGE_LEFT_PLAT - SMALL_PLATFORM;
-const SMALL_RIGHT_PLAT: f32 = -(LARGE_RIGHT_PLAT + SMALL_PLATFORM);
-const MID_LEFT_PLAT: f32 = (SMALL_LEFT_PLAT - SMALL_RIGHT_PLAT) / 4.0;
-const MID_RIGHT_PLAT: f32 = (SMALL_LEFT_PLAT - SMALL_RIGHT_PLAT) * 0.75;
+const SMALL_LEFT_PLAT: f32 = -SMALL_EDGE_OFFSET;
+const SMALL_RIGHT_PLAT: f32 = SMALL_EDGE_OFFSET;
+const MID_LEFT_PLAT: f32 = -SMALL_MID_OFFSET;
+const MID_RIGHT_PLAT: f32 = SMALL_MID_OFFSET;
 
 #[derive(Component)]
 pub struct StaticPlatforms;
@@ -64,6 +66,16 @@ pub enum PlatformSection {
 impl PlatformSection {
     fn position(&self) -> Vec<StaticPlatformSpawndata> {
         let size = self.size();
+        info!("
+            const sizes: 
+            Large left: {LARGE_LEFT_PLAT},
+            Large right: {LARGE_RIGHT_PLAT},
+            Large center: {LARGE_CENTER_PLAT},
+            Small left: {SMALL_LEFT_PLAT},
+            Small right: {SMALL_RIGHT_PLAT},
+            Mid left: {MID_LEFT_PLAT},
+            Mid right: {MID_RIGHT_PLAT}
+            ");
         match self {
             PlatformSection::Top => [ThreePlats::Left, ThreePlats::Middle, ThreePlats::Right]
                 .into_iter()

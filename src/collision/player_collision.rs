@@ -16,12 +16,12 @@ pub fn player_collision(
             if let Ok(layer) = layers.get(*e)
                 && layer.memberships.has_all(GameLayer::Ground){
                 collided_ground(&mut velocity, &mut player_status);
-            }
+            } else{player_status.onground = false;}
             if let Ok(layer) = layers.get(*e)
                 && layer.memberships.has_all(GameLayer::Platform){
                 // Placeholder for testing until built.
                 collided_ground(&mut velocity, &mut player_status);
-            }
+            }else {player_status.onground = false;}
         }
     }
 }
