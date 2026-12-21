@@ -5,6 +5,7 @@ use super::GameLayer;
 use crate::states::PlayerStatus as status;
 use avian2d::prelude::*;
 use bevy::prelude::*;
+use leafwing_input_manager::prelude::*;
 
 mod movement;
 
@@ -22,6 +23,7 @@ impl Player {
         CollidingEntities,
         CollisionLayers,
         Transform,
+        InputMap<movement::Action>,
     ) {
         (
             Player,
@@ -38,12 +40,14 @@ impl Player {
                 translation: Vec3::new(PLAYER_WIDTH, PLAYER_HEIGHT, 0.0),
                 ..default()
             },
+            movement::player_input(),
         )
     }
 }
 
 pub fn player_plugin(app: &mut App) {
-    app.add_systems(FixedUpdate, (player_movement, player_physics).chain());
+    app.add_systems(FixedUpdate, (movement::player_movement, player_physics).chain());
+    app.add_plugins(InputManagerPlugin::<movement::Action>::default());
 }
 
 // Player Constants
