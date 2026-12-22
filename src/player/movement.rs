@@ -41,8 +41,42 @@ pub fn player_movement(
 ) {
     let delta_secs = time.delta_secs();
     for (mut linear_velocity, action_state) in &mut query {
-        if action_state.pressed(&Action::Jump){
+        info!(
+            "y={} falling={} jumped={} onground={}",
+            linear_velocity.y, status.falling, status.jumped, status.onground
+            );
+        if action_state.pressed(&Action::Jump) && !status.jumped && !status.falling{
+            // TODO: Add logic to allow small height max if jumping
             linear_velocity.y += JUMP_BASE * (JUMP_MOD * delta_secs);
+            status.onground = false;
+            linear_velocity.y = linear_velocity.y.clamp(0.0, (JUMP_HEIGHT + 100.0));
+        }
+        if action_state.just_released(&Action::Jump){
+            status.jumped = true;
+            status.falling = true;
+        }
+        if action_state.pressed(&Action::Run){
+            status.running = true;
+        }
+        if action_state.just_released(&Action::Run){
+            status.running = false;
+        }
+        if action_state.clamped_value(&Action::Move) != 0.0{
+            status.moving = true;
+            // Check direction and if running
+            let direction = action_state.clamped_value(&Action::Move);
+            let speed = if status.running {RUN_SPEED} else {WALK_SPEED};
+            // Adjust accel based on if we're turning around or not.
+            let mut accel: f32 = 0.6;
+            if (linear_velocity.x > 0.0 && direction < 0.0) || (linear_velocity.x < 0.0 && direction > 0.0){
+                accel = 0.4;
+            }
+            linear_velocity.x += (100.0 * direction) * delta_secs.powf(accel);
+            // Clamps speed within speed limits 
+            linear_velocity.x = linear_velocity.x.clamp(-speed, speed);
+        }
+        if action_state.clamped_value(&Action::Move) == 0.0{
+            status.moving = false;
         }
     }
 }

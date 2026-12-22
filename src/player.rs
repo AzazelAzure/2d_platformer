@@ -133,6 +133,7 @@ pub fn player_physics(
         // Caps player jump height
         if linear_velocity.y >= JUMP_HEIGHT {
             status.falling = true;
+            status.jumped = true;
         }
         // Sets gravity and caps at terminal velocity
         if linear_velocity.y > TERMINAL_VELOCITY && !status.onground {
@@ -146,9 +147,9 @@ pub fn player_physics(
             if linear_velocity.x < 0.0 {
                 linear_velocity.x += -(linear_velocity.x / 100.0) + 1.0
             };
-            if linear_velocity.x < 1.0 {
+            /*if linear_velocity.x < 1.0 {
                 linear_velocity.x = 0.0
-            }
+            }*/
         }
         if linear_velocity.x == 0.0 {
             status.moving = false;

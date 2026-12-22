@@ -7,4 +7,5 @@ pub struct PlayerStatus {
     pub moving: bool,
     pub onground: bool,
     pub jump_held: f32,
+    pub running: bool,
 }
