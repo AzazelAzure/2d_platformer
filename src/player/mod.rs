@@ -58,71 +58,16 @@ const PLAYER_SIZE: Vec2 = Vec2::new(PLAYER_WIDTH, PLAYER_HEIGHT);
 const TERMINAL_VELOCITY: f32 = -500.0;
 
 // Player Speeds
-const WALK_SPEED: f32 = 400.0;
-const RUN_SPEED: f32 = 600.0;
-const GRAVITY: f32 = -5000.0;
+pub const WALK_SPEED: f32 = 400.0;
+pub const RUN_SPEED: f32 = 600.0;
+pub const GRAVITY: f32 = -5000.0;
 
-const JUMP_BASE: f32 = 100.0;
-const JUMP_MOD: f32 = 125.0;
-const JUMP_HEIGHT: f32 = 900.0;
+pub const JUMP_BASE: f32 = 100.0;
+pub const JUMP_MOD: f32 = 125.0;
+pub const JUMP_HEIGHT: f32 = 900.0;
 
 
 // TODO Tweak physics to feel better
-pub fn player_movement(
-    keyboard_input: Res<ButtonInput<KeyCode>>,
-    mut query: Query<&mut LinearVelocity, With<Player>>,
-    time: Res<Time>,
-    mut status: ResMut<status>,
-) {
-    let delta_secs = time.delta_secs();
-    for mut linear_velocity in &mut query {
-        // Move Left
-        if keyboard_input.pressed(KeyCode::ArrowLeft) {
-            if linear_velocity.x > -RUN_SPEED {
-                if linear_velocity.x > 0.0 {
-                    linear_velocity.x -= 100.0 * delta_secs.powf(0.4)
-                } else {
-                    linear_velocity.x -= 100.0 * delta_secs.powf(0.6)
-                }
-            } else {
-                linear_velocity.x = -RUN_SPEED
-            }
-            status.moving = true;
-        }
-
-        // Move right
-        if keyboard_input.pressed(KeyCode::ArrowRight) {
-            if linear_velocity.x < RUN_SPEED {
-                if linear_velocity.x < 0.0 {
-                    linear_velocity.x += 100.0 * delta_secs.powf(0.4)
-                } else {
-                    linear_velocity.x += 100.0 * delta_secs.powf(0.6)
-                }
-            } else {
-                linear_velocity.x = RUN_SPEED
-            }
-            status.moving = true;
-        }
-        
-        if keyboard_input.just_released(KeyCode::ArrowLeft)
-            || keyboard_input.just_released(KeyCode::ArrowRight)
-        {
-            info!("Left/Right released triggered");
-            status.moving = false;
-        }
-
-        // Jump
-        if keyboard_input.pressed(KeyCode::ArrowUp) && !status.jumped && !status.falling {
-            linear_velocity.y += JUMP_BASE * (JUMP_MOD * delta_secs);
-            status.onground = false;
-        }
-        if keyboard_input.just_released(KeyCode::ArrowUp) {
-            status.jumped = true;
-            status.falling = true;
-        }
-    }
-}
-
 pub fn player_physics(
     mut query: Query<&mut LinearVelocity, With<Player>>,
     time: Res<Time>,

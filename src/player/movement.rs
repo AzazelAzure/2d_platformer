@@ -3,15 +3,13 @@ use leafwing_input_manager::prelude::*;
 use avian2d::prelude::*;
 use crate::states::PlayerStatus as status;
 use crate::player::Player;
-
-// Player Speeds
-const WALK_SPEED: f32 = 400.0;
-const RUN_SPEED: f32 = 600.0;
-const GRAVITY: f32 = -5000.0;
-
-const JUMP_BASE: f32 = 100.0;
-const JUMP_MOD: f32 = 125.0;
-const JUMP_HEIGHT: f32 = 900.0;
+use super::{
+    JUMP_BASE,
+    JUMP_MOD,
+    JUMP_HEIGHT,
+    WALK_SPEED,
+    RUN_SPEED,
+};
 
 #[derive(Actionlike, Debug, Clone, Copy, PartialEq, Eq, Hash, Reflect)]
 pub enum Action{
@@ -80,9 +78,3 @@ pub fn player_movement(
         }
     }
 }
-
-
-
-// TODO finish this out. 
-// Need to figure out how to flesh this out.
-// Likely similar match case or nested if lets
