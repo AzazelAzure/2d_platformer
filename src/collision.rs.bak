@@ -2,7 +2,6 @@ use super::{App, GameLayer};
 use avian2d::prelude::*;
 use bevy::prelude::*;
 
-mod player_collision;
 
 
 pub fn collision_plugin(app: &mut App){

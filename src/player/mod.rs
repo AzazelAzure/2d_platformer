@@ -1,5 +1,3 @@
-// TODO: Utilize new leafwing-input-manager
-
 use super::App;
 use super::GameLayer;
 use crate::states::PlayerStatus as status;
@@ -8,6 +6,7 @@ use bevy::prelude::*;
 use leafwing_input_manager::prelude::*;
 
 mod movement;
+mod collision;
 
 #[derive(Component)]
 #[require(Sprite, Transform)]
@@ -24,6 +23,7 @@ impl Player {
         CollisionLayers,
         Transform,
         InputMap<movement::Action>,
+        CustomPositionIntegration,
     ) {
         (
             Player,
@@ -41,12 +41,20 @@ impl Player {
                 ..default()
             },
             movement::player_input(),
+            CustomPositionIntegration,
         )
     }
 }
 
 pub fn player_plugin(app: &mut App) {
-    app.add_systems(FixedUpdate, (movement::player_movement, player_physics).chain());
+    app.add_systems(
+        FixedUpdate, 
+        (
+            movement::player_movement, 
+            player_physics, 
+            collision::run_move_and_slide
+        )
+        .chain());
     app.add_plugins(InputManagerPlugin::<movement::Action>::default());
 }
 

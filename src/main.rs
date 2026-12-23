@@ -4,7 +4,6 @@ use avian2d::prelude::*;
 
 use crate::states::PlayerStatus;
 
-mod collision;
 mod platforms;
 mod player;
 mod states;
@@ -31,7 +30,6 @@ fn main() {
             DefaultPlugins,
             PhysicsPlugins::default(),
             player::player_plugin,
-            collision::collision_plugin
         ))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
