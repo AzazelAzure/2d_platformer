@@ -47,7 +47,12 @@ impl Player {
     }
 }
 
+fn spawn_player(mut commands: Commands){
+    commands.spawn(Player::new());
+}
+
 pub fn player_plugin(app: &mut App) {
+    app.add_systems(Startup, spawn_player);
     app.add_systems(
         FixedUpdate, 
         (

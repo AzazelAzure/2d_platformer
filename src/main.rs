@@ -30,6 +30,7 @@ fn main() {
             DefaultPlugins,
             PhysicsPlugins::default(),
             player::player_plugin,
+            terrain::terrain_plugin,
         ))
         .init_resource::<PlayerStatus>()
         .add_systems(Startup, setup)
@@ -53,24 +54,4 @@ fn setup(
             ..OrthographicProjection::default_2d()
         }),
     ));
-
-    // Floor
-    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Top) {
-        commands.spawn(platform);
-    }
-    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Center) {
-        commands.spawn(platform);
-    }
-    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Bottom) {
-        commands.spawn(platform);
-    }
-
-    // Walls
-    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Left));
-    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Bottom));
-    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Top));
-    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Right));
-
-    // Player
-    commands.spawn(player::Player::new());
 }
