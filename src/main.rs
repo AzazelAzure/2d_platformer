@@ -4,15 +4,15 @@ use avian2d::prelude::*;
 
 use crate::states::PlayerStatus;
 
-mod platforms;
 mod player;
+mod terrain;
 mod states;
-mod walls;
 
 
 // Screen Constants
 const SCREEN_WIDTH: f32 = 800.0;
 const SCREEN_HEIGHT: f32 = 600.0;
+const TILE:f32 = 32.0;
 
 #[derive(PhysicsLayer, Default)]
 enum GameLayer {
@@ -55,21 +55,21 @@ fn setup(
     ));
 
     // Floor
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Top) {
+    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Top) {
         commands.spawn(platform);
     }
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Center) {
+    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Center) {
         commands.spawn(platform);
     }
-    for platform in platforms::StaticPlatforms::new(platforms::PlatformSection::Bottom) {
+    for platform in terrain::platforms::StaticPlatforms::new(terrain::platforms::PlatformSection::Bottom) {
         commands.spawn(platform);
     }
 
     // Walls
-    commands.spawn(walls::Wall::new(walls::WallLocation::Left));
-    commands.spawn(walls::Wall::new(walls::WallLocation::Bottom));
-    commands.spawn(walls::Wall::new(walls::WallLocation::Top));
-    commands.spawn(walls::Wall::new(walls::WallLocation::Right));
+    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Left));
+    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Bottom));
+    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Top));
+    commands.spawn(terrain::walls::Wall::new(terrain::walls::WallLocation::Right));
 
     // Player
     commands.spawn(player::Player::new());

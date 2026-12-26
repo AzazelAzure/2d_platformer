@@ -4,6 +4,7 @@ use crate::states::PlayerStatus as status;
 use avian2d::prelude::*;
 use bevy::prelude::*;
 use leafwing_input_manager::prelude::*;
+use crate::TILE;
 
 mod movement;
 mod collision;
@@ -60,8 +61,8 @@ pub fn player_plugin(app: &mut App) {
 
 // Player Constants
 const COLOR: Color = Color::srgb(0.0, 1.0, 0.0);
-const PLAYER_HEIGHT: f32 = 24.0;
-const PLAYER_WIDTH: f32 = 24.0;
+const PLAYER_HEIGHT: f32 = TILE;
+const PLAYER_WIDTH: f32 = TILE;
 const PLAYER_SIZE: Vec2 = Vec2::new(PLAYER_WIDTH, PLAYER_HEIGHT);
 const TERMINAL_VELOCITY: f32 = -500.0;
 
@@ -89,20 +90,20 @@ pub fn player_physics(
             status.jumped = true;
         }
         // Sets gravity and caps at terminal velocity
-        if linear_velocity.y > TERMINAL_VELOCITY && !status.onground {
+        if linear_velocity.y > TERMINAL_VELOCITY {
             linear_velocity.y += GRAVITY * delta_secs;
         }
         // Player left/right deceleration
         if !status.moving {
-            if linear_velocity.x > 0.0 {
-                linear_velocity.x -= (linear_velocity.x / 100.0) + 1.0
-            };
-            if linear_velocity.x < 0.0 {
-                linear_velocity.x += -(linear_velocity.x / 100.0) + 1.0
-            };
-            /*if linear_velocity.x < 1.0 {
-                linear_velocity.x = 0.0
-            }*/
+            let direction = linear_velocity.x.signum();
+            let mut speed = linear_velocity.x.abs();
+            let mut friction: f32 = 200.0 * delta_secs.powf(0.6); // Create a global for this
+            if !status.onground{
+                friction = 100.0 * delta_secs; // And this
+            }
+            speed -= friction;
+            speed = f32::max(speed, 0.0);
+            linear_velocity.x = speed * direction;
         }
         if linear_velocity.x == 0.0 {
             status.moving = false;
